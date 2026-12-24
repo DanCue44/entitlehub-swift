@@ -1,12 +1,12 @@
-# EntitleHub — Swift SDK
+# EntitleHub Swift SDK
 
 Native in-app purchases and entitlements for Apple platforms. Purchases run through **StoreKit 2**;
 EntitleHub verifies the signed transaction server-side and turns it into durable entitlements you
-check with one call — `isActive("pro")` — instead of juggling product ids.
+check with one call: `isActive("pro")`: instead of juggling product ids.
 
 - iOS 15+ · macOS 12+ · tvOS 15+ · watchOS 8+ (StoreKit 2)
 - Swift concurrency throughout (`async/await`, an `actor` client)
-- Publishable key only — no secret ever ships in your app
+- Publishable key only, no secret ever ships in your app
 - Auto-syncs renewals, Ask-to-Buy approvals, and purchases from other devices
 
 ## Install (Swift Package Manager)
@@ -39,7 +39,7 @@ do {
 } catch EntitleHubError.purchaseCancelled {
     // user backed out
 } catch EntitleHubError.purchasePending {
-    // Ask-to-Buy / SCA — not a failure; the entitlement lands later
+    // Ask-to-Buy / SCA, not a failure; the entitlement lands later
 }
 
 // Restore (new device / reinstall):
@@ -66,11 +66,11 @@ let token = await EntitleHub.shared.addCustomerInfoUpdateListener { info in
 
 ## Errors
 
-`EntitleHubError` — switch on the case, never the message: `.notConfigured`, `.productNotFound`,
+`EntitleHubError`: switch on the case, never the message: `.notConfigured`, `.productNotFound`,
 `.purchaseCancelled`, `.purchasePending` (not a failure), `.purchaseFailed`, `.network`, `.api`, `.decoding`.
 
 ## What it reports
 
 Only your publishable key and `swift/<version>` (so the dashboard can flag an out-of-date SDK). No
 device identifiers, no PII. The StoreKit signed transaction is verified against Apple's root CA on
-EntitleHub's servers — a forged receipt can't grant anything.
+EntitleHub's servers: a forged receipt can't grant anything.

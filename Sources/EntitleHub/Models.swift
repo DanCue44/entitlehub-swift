@@ -59,7 +59,7 @@ struct CustomerInfoResponse: Codable, Sendable {
     }
 }
 
-/// A subscriber's entitlement state — the object your UI reads (RC-style CustomerInfo).
+/// A subscriber's entitlement state: the object your UI reads (RC-style CustomerInfo).
 ///
 ///     let info = try await EntitleHub.shared.customerInfo()
 ///     if info.isActive("pro") { unlockPro() }
@@ -81,11 +81,11 @@ public struct CustomerInfo: Sendable, Equatable {
     public func isActive(_ entitlementID: String) -> Bool { active[entitlementID] != nil }
     /// All active entitlement identifiers.
     public var activeEntitlementIDs: [String] { Array(active.keys) }
-    /// Expiry for an entitlement — nil means lifetime *or* not held; check `isActive` first.
+    /// Expiry for an entitlement: nil means lifetime *or* not held; check `isActive` first.
     public func expirationDate(_ entitlementID: String) -> Date? { active[entitlementID]?.expirationDate }
 }
 
-/// Authoritative single-entitlement check (`POST /v1/check`) — always server-side, includes the reason.
+/// Authoritative single-entitlement check (`POST /v1/check`), always server-side, includes the reason.
 public struct CheckResult: Codable, Sendable {
     public let appUserId: String
     public let entitlement: String
@@ -131,12 +131,12 @@ public struct OfferingProduct: Codable, Sendable {
     }
 }
 
-/// Errors surfaced by the SDK. Switch on the case — never match on the message.
+/// Errors surfaced by the SDK. Switch on the case, never match on the message.
 public enum EntitleHubError: Error, Sendable {
     case notConfigured
     case productNotFound(String)
     case purchaseCancelled
-    /// The store took the payment but hasn't confirmed (Ask to Buy / SCA). Not a failure — the
+    /// The store took the payment but hasn't confirmed (Ask to Buy / SCA). Not a failure, the
     /// entitlement lands later and your CustomerInfo listener fires when it does.
     case purchasePending
     case purchaseFailed(String)

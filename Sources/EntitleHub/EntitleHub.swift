@@ -30,11 +30,11 @@ public actor EntitleHub {
     // MARK: - Configuration
 
     /// Configure the SDK. Call this once, at app launch, after you know your user's id.
-    /// Never pass a secret (`sk_`) key to a client app — use your publishable (`pk_`) key.
+    /// Never pass a secret (`sk_`) key to a client app. Use your publishable (`pk_`) key.
     public nonisolated static func configure(apiKey: String, appUserId: String, baseURL: URL? = nil) {
         precondition(
             !apiKey.hasPrefix("sk_"),
-            "EntitleHub: never use a secret (sk_) key in a client app — use your publishable (pk_) key."
+            "EntitleHub: never use a secret (sk_) key in a client app. Use your publishable (pk_) key."
         )
         Task { await shared.apply(apiKey: apiKey, appUserId: appUserId, baseURL: baseURL) }
     }
@@ -81,7 +81,7 @@ public actor EntitleHub {
         try await customerInfo().isActive(entitlementID)
     }
 
-    /// Authoritative single-entitlement check — always hits the server, includes the reason if inactive.
+    /// Authoritative single-entitlement check: always hits the server, includes the reason if inactive.
     public func check(_ entitlementID: String, sandbox: Bool = false) async throws -> CheckResult {
         let (key, user) = try config()
         let body = try JSONSerialization.data(withJSONObject: [
@@ -90,7 +90,7 @@ public actor EntitleHub {
         return try await HTTP.post(url("/check"), apiKey: key, body: body)
     }
 
-    /// The project's entitlements + products — for building a paywall.
+    /// The project's entitlements + products: for building a paywall.
     public func offerings() async throws -> Offerings {
         let (key, _) = try config()
         return try await HTTP.get(url("/offerings"), apiKey: key)
@@ -206,7 +206,10 @@ public actor EntitleHub {
         updatesTask = Task { [weak self] in
             for await update in Transaction.updates {
                 guard let self else { return }
-                _ = try? await self.report(update)
+                // Finish ONLY once EntitleHub has the transaction. Finishing after a failed report
+                // dropped it for good: StoreKit hands an unfinished transaction back on the next
+                // launch, which is the retry.
+                guard (try? await self.report(update)) != nil else { continue }
                 if case .verified(let transaction) = update {
                     await transaction.finish()
                 }
